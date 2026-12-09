@@ -38,6 +38,7 @@ input.ltr{direction:ltr;text-align:right}
 #toast{position:fixed;top:12px;inset-inline:12px;margin:auto;max-width:520px;background:var(--t);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:20;display:none}
 .lock{background:var(--bg);border:1px dashed var(--b);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .ex{background:#EAF6E7;border:1px solid var(--g);border-radius:10px;padding:8px 12px;margin-top:8px}
+.i{color:var(--m);font-size:13px}
 .res{display:block;width:100%;text-align:right;background:var(--l);border:1px solid var(--b);border-radius:8px;padding:8px 10px;margin:4px 0;font:inherit;color:var(--t)}
 </style>
 </head>
@@ -55,7 +56,7 @@ const TYPES=["داروخانه","داروخانه شبانه‌روزی","تجه
 const MSG=["بله","واتساپ","ایتا","روبیکا","تلگرام","سایر"];
 const SEC=[["نوع مرکز",[["type","نوع مرکز","c",TYPES]]],
 ["مشخصات مرکز و مدیر",[["name","نام مرکز *","t"],["tax","نوع حساب نزد اداره دارایی","c",["شخص حقیقی","حقوقی","مشارکت مدنی"]],["mgr","نام مدیر مرکز","t"],["mgrBirth","تاریخ تولد مدیر","d"],["mgrNid","کد ملی مدیر","n",10],["econ","کد اقتصادی","n",14],["resp","نام مسئول درخواست","t"],["respBirth","تاریخ تولد مسئول","d"],["acct","نام حسابدار","t"],["partners","نام شرکای تجاری","t"]]],
-["اطلاعات تماس",[["mgrMob","تلفن همراه مدیر","n",11],["respMob","تلفن همراه مسئول","n",11],["msgPhone","شماره تماس پیام‌رسان","n",11],["msgTypes","نوع پیام‌رسان","m",MSG],["acctPhone","شماره تماس حسابداری","n",11],["landline","تلفن ثابت","n",11],["emailInsta","ایمیل / صفحه اینستاگرام","t"],["channel","کانال","t"]]],
+["اطلاعات تماس",[["mgrMob","تلفن همراه مدیر","n",11],["respMob","تلفن همراه مسئول","n",11],["msgPhone","شماره تماس پیام‌رسان","n",11],["msgTypes","نوع پیام‌رسان","m",MSG],["acctPhone","شماره تماس حسابداری","n",11],["landline","تلفن ثابت","n",11],["email","ایمیل","t"],["instagram","اینستاگرام","t"]]],
 ["نشانی",[["region","شهرستان / منطقه","r"],["place","شهر / محله","p"],["postal","کد پستی","n",10],["addr","آدرس کامل","a"]]],
 ["تأییدیه",[["consent","با دریافت پیام‌های تبلیغاتی و اطلاع‌رسانی شرکت لارین از طریق پیامک، پیام‌رسان‌ها و ایمیل موافقم.","x"]]]];
 const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -67,7 +68,7 @@ const dg=s=>String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-�
 const cl=s=>dg(s==null?"":s).replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[|\r\n\t]+/g," ").replace(/^[=+\-@\s]+/,"").trim();
 const nidOK=s=>{if(!/^\d{10}$/.test(s)||/^(\d)\1{9}$/.test(s))return 0;let t=0;for(let i=0;i<9;i++)t+=s[i]*(10-i);const r=t%11;return r<2?+s[9]==r:+s[9]==11-r};
 const WARN={mgrNid:v=>v&&!nidOK(v)?"کد ملی معتبر نیست":"",mgrMob:v=>v&&!/^09\d{9}$/.test(v)?"موبایل ۱۱ رقم است و با 09 شروع می‌شود":"",postal:v=>v&&!/^\d{10}$/.test(v)?"کد پستی ۱۰ رقم است":""};
-WARN.respMob=WARN.msgPhone=WARN.mgrMob;
+WARN.respMob=WARN.msgPhone=WARN.mgrMob;WARN.email=v=>v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?"ایمیل معتبر نیست":"";
 const shamsi=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"/"+p.month+"/"+p.day};
 const fd=d=>d&&d.y&&d.m&&d.d?d.y+"/"+String(d.m).padStart(2,"0")+"/"+String(d.d).padStart(2,"0"):"";
 const save=()=>{sv("draft",S);sv("ex",EX)};
@@ -91,7 +92,7 @@ function render(){
    if(t==="x"){const b=el("button","chip"+(S.consent?" on":""),(S.consent?"✓ ":"")+l);b.type="button";b.style.textAlign="right";b.onclick=()=>{S.consent=!S.consent;save();render()};s.append(b)}
   });f.append(s)});
 }
-const KEYS=["type","typeOther","name","tax","mgr","mgrBirth","mgrNid","econ","resp","respBirth","acct","partners","mgrMob","respMob","msgPhone","msgTypes","acctPhone","landline","emailInsta","channel","region","regionOther","place","placeOther","postal","addr","consent"];
+const KEYS=["type","typeOther","name","tax","mgr","mgrBirth","mgrNid","econ","resp","respBirth","acct","partners","mgrMob","respMob","msgPhone","msgTypes","acctPhone","landline","email","instagram","region","regionOther","place","placeOther","postal","addr","consent"];
 const HID=["mgrBirth","mgrNid","econ","respBirth","mgrMob","respMob","msgPhone"];
 const SW=["داروخانه","دکتر","دکترا","فروشگاه","سوپرمارکت","سوپر","مارکت","آرایشی","بهداشتی","شبانه","روزی"];
 const nz=s=>dg(s||"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\u200f\u200e]/g,"").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim().toLowerCase();
@@ -106,7 +107,7 @@ function loadDir(t){DIR=[];DIRD="";t.replace(/^\uFEFF/,"").split(/\r?\n/).forEac
 const find=q=>{const T=nz(q).split(" ").filter(Boolean);return T.length?DIR.filter(o=>T.every(x=>o.h.includes(x))).slice(0,20):[]};
 const cands=()=>{const a=core(S.name),rt=regTxt();return a?DIR.filter(o=>{const b=core(o.name);return b&&(a===b||a.includes(b)||b.includes(a))&&(!rt||!o.region||nz(rt)===nz(o.region))}).slice(0,6):[]};
 function openEx(o){const s={},H={};
- ["type","typeOther","name","tax","mgr","resp","acct","partners","landline","acctPhone","emailInsta","channel","postal","addr"].forEach(k=>{if(o[k])s[k]=o[k]});
+ ["type","typeOther","name","tax","mgr","resp","acct","partners","landline","acctPhone","email","instagram","postal","addr"].forEach(k=>{if(o[k])s[k]=o[k]});
  if(o.msgTypes)s.msgTypes=o.msgTypes.split("، ");if(o.consent==="1")s.consent=true;
  HID.forEach(k=>{if(o[k])H[k]=1});
  const zi=D.zones.findIndex(z=>"شیراز – "+z.z===o.region),gi=D.groups.findIndex(g=>g.g===o.region);let m=null;
@@ -116,7 +117,7 @@ function openEx(o){const s={},H={};
  Object.keys(S).forEach(k=>{if(["r","rt","p","pt"].includes(k))return;const e=s[k];if((e==null||e===""||(Array.isArray(e)&&!e.length))&&S[k]!=null&&S[k]!==""&&!(Array.isArray(S[k])&&!S[k].length)&&!H[k])s[k]=S[k]});
  S=s;EX={cid:o.cid,label:lab(o),H,u:{}};DUP=[];save();render();dir_();scrollTo(0,0)}
 function dir_(){const d=$("#dirbox");d.textContent="";const s=el("section");s.append(el("h2","","مشتری قبلاً ثبت شده؟"));
- s.append(el("div","w",DIR.length?"فهرست: "+DIR.length+" مشتری، تاریخ "+DIRD+(DIRD&&DIRD!==shamsi()?" (امروز "+shamsi()+")":""):"فهرستی بارگذاری نشده است"));
+ s.append(el("div","i",DIR.length?"فهرست: "+DIR.length+" مشتری، تاریخ "+DIRD+(DIRD&&DIRD!==shamsi()?" (امروز "+shamsi()+")":""):"فهرستی بارگذاری نشده است"));
  const f=el("input");f.type="file";f.accept=".txt";f.hidden=true;f.onchange=()=>{const r=new FileReader();r.onload=()=>{sv("dirtxt",r.result);loadDir(r.result);dir_();toast("فهرست بارگذاری شد")};r.readAsText(f.files[0],"utf-8")};
  const b=el("button","btn s sm","بارگذاری فهرست");b.onclick=()=>f.click();s.append(f,b);
  if(DIR.length){const q=el("input");q.placeholder="نام مرکز یا بخشی از آدرس";const box=el("div");q.oninput=()=>{box.textContent="";find(q.value).forEach(o=>{const x=el("button","res",lab(o));x.type="button";x.append(el("div","w",((o.addr||"").slice(0,60))+(o.postal?" | "+o.postal:"")));x.onclick=()=>openEx(o);box.append(x)})};s.append(q,box)}
@@ -125,13 +126,13 @@ function dir_(){const d=$("#dirbox");d.textContent="";const s=el("section");s.ap
  d.append(s)}
 function line(r){const v=r.v,rg=v.r||"",ro=rg==="other",po=ro||v.p==="other";
  const reg=rg[0]==="z"?"شیراز – "+D.zones[+rg.slice(1)].z:rg[0]==="g"?D.groups[+rg.slice(1)].g:v.rt;
- return ["LRN1",r.id,r.date,r.reg.n,r.reg.o,v.type,v.type==="سایر"?v.typeOther:"",v.name,v.tax,v.mgr,fd(v.mgrBirth),v.mgrNid,v.econ,v.resp,fd(v.respBirth),v.acct,v.partners,v.mgrMob,v.respMob,v.msgPhone,(v.msgTypes||[]).join("، "),v.acctPhone,v.landline,v.emailInsta,v.channel,reg,ro?1:0,po?v.pt:v.p,po?1:0,v.postal,v.addr,v.consent?1:0,r.ts,r.cid||r.id].map(x=>cl(x)).join("|")}
+ return ["LRN1",r.id,r.date,r.reg.n,r.reg.o,v.type,v.type==="سایر"?v.typeOther:"",v.name,v.tax,v.mgr,fd(v.mgrBirth),v.mgrNid,v.econ,v.resp,fd(v.respBirth),v.acct,v.partners,v.mgrMob,v.respMob,v.msgPhone,(v.msgTypes||[]).join("، "),v.acctPhone,v.landline,v.email,v.instagram,reg,ro?1:0,po?v.pt:v.p,po?1:0,v.postal,v.addr,v.consent?1:0,r.ts,r.cid||r.id].map(x=>cl(x)).join("|")}
 function copy(t){const a=el("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy");toast("کپی شد. در واتساپ یا بله بچسبانید.")}catch(e){toast("کپی نشد")}a.remove()}
 function send(list){if(!list.length)return toast("چیزی برای ارسال نیست");const t=list.map(line).join("\n");
  if(navigator.share)navigator.share({text:t}).then(()=>{list.forEach(r=>r.sent=1);sv("recs",recs);list_()}).catch(e=>{if(e.name!=="AbortError")copy(t)});else copy(t)}
 function list_(){const c=$("#recs");c.textContent="";const un=recs.filter(r=>!r.sent);
  const top=el("div","rec");const a=el("button","btn g sm","ارسال ارسال‌نشده‌ها ("+un.length+")");a.onclick=()=>send(un);const b=el("button","btn s sm","کپی ارسال‌نشده‌ها");b.onclick=()=>un.length?copy(un.map(line).join("\n")):toast("چیزی برای کپی نیست");top.append(a,b);c.append(top);
- if(!recs.length)c.append(el("div","w","هنوز مشتری‌ای ذخیره نشده است."));
+ if(!recs.length)c.append(el("div","i","هنوز مشتری‌ای ذخیره نشده است."));
  recs.slice().reverse().forEach(r=>{const d=el("div","rec"),i=el("div","i",r.v.name||"—");i.append(" ",el("span","tag"+(r.sent?" ok":""),r.sent?"ارسال شد":"ارسال‌نشده"));
   const s=el("button","btn s sm","ارسال");s.onclick=()=>send([r]);
   const e=el("button","btn s sm","ویرایش");e.onclick=()=>{S=JSON.parse(JSON.stringify(r.v));EX=null;editId=r.id;save();render();scrollTo(0,0);toast("در حال ویرایش؛ بعد از اصلاح دوباره ذخیره کنید")};
